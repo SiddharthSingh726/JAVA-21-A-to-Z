@@ -716,3 +716,292 @@ IMPORTANT REVISION POINTS
 10. Keywords have special meanings in Java.
 11. true, false and null cannot be used as identifiers.
 12. Java includes a large collection of reusable class libraries.
+
+
+PART 3.2 — DECIMALS, CHARACTERS AND BOOLEANS
+============================================
+Book: Java The Complete Reference, pages 195-201
+
+How to read the marks in these notes:
+
+    [MISTAKE]   I got this wrong. Revise it first.
+    [REASON]    My answer was right, but my reason was wrong.
+
+
+1. THE FOUR REMAINING PRIMITIVE TYPES
+-------------------------------------
+    Type       Stores                Size       Example
+    ----------------------------------------------------
+    double     Decimal numbers       64 bits    98.6
+    float      Decimal numbers       32 bits    98.6f
+    char       One character         16 bits    'A'
+    boolean    true or false only    -          75 > 50
+
+Remember:
+    - A decimal number is a double by default.
+    - A whole number is an int by default.
+    - float is less accurate than double and needs f: 3.14f
+    - char uses single quotes.
+
+
+2. CHAR IS A NUMBER INSIDE
+--------------------------
+'A' is stored as 65 and 'B' is stored as 66.
+
+    char grade = 'A';
+    grade++;                      // 65 becomes 66
+    System.out.println(grade);    // B
+
+Important:
+    - Java char is 16 bits (Unicode). In C, char is usually 8 bits.
+    - So a Java char can hold Hindi, Chinese and most other
+      letters. Some symbols, such as emojis, need two chars.
+
+
+3. BOOLEAN IS NEVER A NUMBER
+----------------------------
+    boolean passed = 75 > 50;     // true
+    boolean ok = 1;               // Compile error
+
+Error message:
+
+    incompatible types: int cannot be converted to boolean
+
+In C, 1 can mean true. In Java, 1 is not true and it is not
+false. It is only a number.
+
+
+4. THE MOST IMPORTANT RULE: TWO SEPARATE QUESTIONS
+--------------------------------------------------
+For every line like   box = calculation;   ask:
+
+    QUESTION 1: What type is the calculation?
+                Look at the RIGHT side only.
+
+        int    with int       gives int
+        int    with long      gives long
+        int    with double    gives double
+
+    QUESTION 2: Does the answer fit in the box on the LEFT?
+
+        Small type into a big box    Allowed
+        Big type into a small box    Compile error
+
+Trick: cover the left side with your finger.
+
+    double q =   7 / 2
+    [covered]    int / int = 3        then stored as 3.0
+
+Think of a kitchen: the right side cooks the food and the left
+side is only the plate. A bigger plate does not change what was
+cooked.
+
+
+5. INT DIVISION CHOPS, IT NEVER ROUNDS
+--------------------------------------
+int / int gives an int. Everything after the point is thrown away.
+
+    7 / 2         3
+    1 / 2         0
+    99 / 100      0        // not 1
+
+    7 / 2.0       3.5      // one double makes the answer double
+
+
+6. THE TYPE CHANGES ONE STEP AT A TIME
+--------------------------------------
+* and / have equal rank, so Java works from left to right.
+A 2.0 at the end cannot repair a division that already happened.
+
+    9 / 2 * 2.0                     2.0 * 9 / 2
+    -----------                     -----------
+    9 / 2    = 4      (int)         2.0 * 9  = 18.0  (double)
+    4 * 2.0  = 8.0    (double)      18.0 / 2 = 9.0   (double)
+
+    Answer: 8.0                     Answer: 9.0
+
+
+7. OVERFLOW
+-----------
+The biggest int is 2147483647. Going past it wraps around to the
+negative side. Java shows NO error. You only get a wrong number.
+
+    int x = 2147483647;
+    x++;                                       // -2147483648
+
+    long s = 2000000000 + 2000000000;          // -294967296   wrong
+    long t = 2000000000L + 2000000000;         // 4000000000   correct
+
+The L must be inside the calculation. A long box alone is too late.
+
+
+8. DECIMALS ARE NOT EXACT
+-------------------------
+    System.out.println(0.1 + 0.2);    // 0.30000000000000004
+
+Computers store decimals in binary, and 0.1 cannot be stored
+exactly, just as 1/3 cannot be written exactly as 0.333...
+
+Never use double for money.
+
+
+MY MISTAKES AND THEIR SOLUTIONS
+===============================
+
+MISTAKE TYPE A: I LET THE LEFT SIDE DECIDE THE CALCULATION
+----------------------------------------------------------
+This was my biggest problem. It caused 5 wrong answers.
+
+[MISTAKE 1]  long b = 30 * 24 * 60 * 60 * 1000;
+    I wrote:   Putting an int value in a long shows an error.
+    Correct:   No error. It stores a wrong number: -1702967296
+    Why:       All the numbers are int, so it overflows before
+               it reaches the long box.
+    Solution:  long b = 30L * 24 * 60 * 60 * 1000;   // 2592000000
+
+[MISTAKE 2]  double a = 10 / 4;
+    I wrote:   2.5
+    Correct:   2.0
+    Why:       int / int = 2. Then 2 is stored as 2.0.
+    Solution:  double a = 10.0 / 4;                  // 2.5
+
+[MISTAKE 3]  double q = 7 / 2;
+    I wrote:   3.5
+    Correct:   3.0
+    Why:       int / int = 3. The double box does not matter.
+    Solution:  double q = 7 / 2.0;                   // 3.5
+
+[MISTAKE 4]  long s = 2000000000 + 2000000000;
+    I wrote:   4000000000, because the box is bigger.
+    Correct:   -294967296
+    Why:       int + int overflows first.
+    Solution:  long s = 2000000000L + 2000000000;    // 4000000000
+
+[MISTAKE 5]  long e = 1000000 * 1000000;
+    I wrote:   2000000
+    Correct:   -727379968
+    Why:       int * int overflows. I also added instead of
+               multiplying (see Mistake 9).
+    Solution:  long e = 1000000L * 1000000;          // 1000000000000
+
+[REASON]     int p = 7 / 2;
+    I wrote:   3, because 3.5 is cut down to fit in the int.
+    Correct:   3 is right, but 7 / 2 is never 3.5 in Java, not
+               even for a moment. int / int is 3 from the start.
+
+
+MISTAKE TYPE B: DIVISION AND ORDER OF STEPS
+-------------------------------------------
+
+[MISTAKE 6]  double a = 1 / 2;
+    I wrote:   1
+    Correct:   0.0
+    Why:       0.5 is chopped to 0. It is not rounded up.
+    Solution:  double a = 1 / 2.0;                   // 0.5
+
+[MISTAKE 7]  double c = 9 / 2 * 2.0;
+    I wrote:   9.0
+    Correct:   8.0
+    Why:       9 / 2 = 4 happens first, as int / int.
+    Solution:  double c = 9 / 2.0 * 2.0;             // 9.0
+
+
+MISTAKE TYPE C: OTHER MISTAKES
+------------------------------
+
+[MISTAKE 8]  double b = 10.0 / 4;
+    I wrote:   It might give an error because the types differ.
+    Correct:   2.5, with no error.
+    Why:       Mixing types in a calculation is allowed. The
+               smaller type is promoted: 4 becomes 4.0.
+
+[MISTAKE 9]  long f = 1000000L * 1000000;
+    I wrote:   2000000
+    Correct:   1000000000000
+    Why:       I read * as +. The type was right (long).
+    Solution:  Read the operator before calculating.
+
+[MISTAKE 10] System.out.println(0.1 + 0.2);
+    I wrote:   0.3
+    Correct:   0.30000000000000004
+    Why:       0.1 and 0.2 cannot be stored exactly in binary.
+
+[MISTAKE 11] boolean ok = 1;
+    I wrote:   1 means false and 0 means true.
+    Correct:   It does not compile.
+    Why:       In Java, numbers are never booleans.
+    Solution:  boolean ok = true;
+
+
+STUDY HABIT TO FIX
+------------------
+I sent answers without running the code. Running it would have
+shown most of these mistakes in seconds.
+
+    Predict  ->  Run  ->  Compare  ->  Write why I was wrong
+
+
+REAL-LIFE BUGS
+==============
+
+BUG 1: SCHOOL REPORT CARD (I fixed this one correctly)
+------------------------------------------------------
+    int maths = 78;
+    int science = 85;
+    int english = 91;
+
+    double average = (maths + science + english) / 3;      // 84.0   wrong
+    double average = (maths + science + english) / 3.0;    // 84.66666666666667
+
+    Why: the total is an int, so dividing by the int 3 chops
+         the decimal part.
+
+BUG 2: 50% OF Rs 200 (I left this question unanswered)
+------------------------------------------------------
+    50 / 100 * 200          // 0       customer sees Rs 0
+    50 / 100 * 200.0        // 0.0     still wrong
+    50.0 / 100 * 200        // 100.0   correct
+
+    Why: 50 / 100 is already 0 before Java reaches 200.
+
+
+COMPILE ERROR OR WRONG ANSWER?
+==============================
+
+    Code                              What happens
+    -----------------------------------------------------------
+    float f = 3.14;                   Compile error (use 3.14f)
+    int u = 7 / 2.0;                  Compile error (double into int)
+    boolean ok = 1;                   Compile error (int into boolean)
+    double q = 7 / 2;                 Runs, but wrong answer (3.0)
+    long s = 2000000000 + 2000000000; Runs, but wrong answer
+
+The last two are more dangerous, because Java does not warn you.
+
+
+FINAL CHECK — I GOT 6 OUT OF 6
+==============================
+Cover the answers and test yourself again before the exam.
+
+    3 / 4                 0
+    3 / 4.0               0.75
+    7 / 2 * 2             6
+    7 / 2 * 2.0           6.0
+    7 * 2.0 / 2           7.0
+    50 / 100 * 200        0
+
+
+IMPORTANT REVISION POINTS
+=========================
+
+1. Decimals are double by default. float needs f.
+2. char is a number inside: 'A' is 65.
+3. boolean is only true or false, never 1 or 0.
+4. Cover the left side and find the type of the right side first.
+5. int / int gives an int. It chops and never rounds.
+6. Mixed types are allowed. The smaller type is promoted, but
+   only at the step where the two types meet.
+7. A big type into a small box gives a compile error.
+8. Overflow gives a wrong number with no error. Put L inside
+   the calculation.
+9. Never use double for money.
