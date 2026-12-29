@@ -1005,3 +1005,211 @@ IMPORTANT REVISION POINTS
 8. Overflow gives a wrong number with no error. Put L inside
    the calculation.
 9. Never use double for money.
+
+
+PART 3.3 — LITERALS IN DETAIL
+=============================
+Book: Java The Complete Reference, pages 202-209
+
+How to read the marks in these notes:
+
+    [MISTAKE]   I got this wrong. Revise it first.
+    [SMALL]     My logic was right, but I was careless.
+
+
+1. WHAT IS A LITERAL?
+---------------------
+A literal is a value typed straight into the code.
+The same number can be written in different ways, just as
+"ten", "10" and "X" all mean ten.
+
+
+2. NUMBER BASES
+---------------
+The START of the number tells Java how to read it.
+
+    You write   Base               Digits allowed     Value
+    ---------------------------------------------------------------
+    25          Decimal (10)       0-9                25
+    0b101       Binary (2)         0-1                4 + 0 + 1 = 5
+    017         Octal (8)          0-7                1x8 + 7 = 15
+    0x1F        Hexadecimal (16)   0-9 and A-F        1x16 + 15 = 31
+
+In hexadecimal, A = 10, B = 11, C = 12, D = 13, E = 14, F = 15.
+
+You already know hex from CSS: in #FF0000, FF is 255 (full red).
+
+The same digits "10" give four different values:
+
+    int ten    = 10;       // 10
+    int octal  = 010;      // 8
+    int hex    = 0x10;     // 16
+    int binary = 0b10;     // 2
+
+Important:
+    Never add a zero at the front just to line numbers up.
+    010 is 8, not 10, and Java gives no warning.
+
+
+3. UNDERSCORES IN NUMBERS
+-------------------------
+Underscores make big numbers easy to read. Java ignores them.
+
+    int price  = 1_00_000;       // 100000   (one lakh)
+    int people = 10_00_000;      // 1000000  (ten lakh)
+
+They can go only between digits:
+
+    int n = 100_;                // Compile error: illegal underscore
+
+
+4. ESCAPE SEQUENCES
+-------------------
+A backslash \ tells Java that the next character is special.
+
+    Write     You get
+    ----------------------------
+    \n        New line
+    \t        Tab
+    \"        A double quote
+    \\        One backslash
+
+Examples:
+
+    System.out.println("Name:\tAsha\nCity:\tDelhi");
+
+        Name:   Asha
+        City:   Delhi
+
+    System.out.println("She said \"Hi\"");
+
+        She said "Hi"
+
+    System.out.println("C:\\new");
+
+        C:\new
+
+
+5. BOOLEAN LITERALS
+-------------------
+- The only boolean literals are true and false.
+- They never equal 1 or 0.
+- You never need to write  if (b == true).  Just write  if (b).
+
+
+MY MISTAKES AND THEIR SOLUTIONS
+===============================
+
+[MISTAKE 1]  int n = 08;
+    I wrote:   I don't know why 08 works and 07 fails.
+    Correct:   It is the other way round. 07 works and 08 fails.
+    Why:       A zero at the front means octal, and octal has only
+               the digits 0 to 7. The digit 8 does not exist in
+               octal, just as 2 does not exist in binary.
+    Solution:  int n = 8;          // no zero at the front
+
+        07     octal, digit 7 is allowed          works, value 7
+        08     octal, digit 8 does not exist      compile error
+        010    octal, 1x8 + 0                     works, value 8
+
+
+[MISTAKE 2]  System.out.println("C:\new");
+    I wrote:   It shows a syntax error.
+    Correct:   No error. It prints:
+
+        C:
+        ew
+
+    Why:       Java reads \n as "new line", so the n disappears.
+    Solution:  System.out.println("C:\\new");      // C:\new
+
+    When is it an error, and when is it a silent bug?
+
+        "C:\new"      \n is a real escape       No error, wrong output
+        "D:\temp"     \t is a real escape       No error, wrong output
+        "C:\java"     \j means nothing          Compile error:
+                                                illegal escape character
+
+    The silent bug is more dangerous, because Java does not warn you.
+
+
+[SMALL 1]    Sytem.out.println("File:\t\"notes.txt\"\nPath:\tD:\\java\\notes");
+    Problem:   I typed Sytem instead of System.
+    Error:     package Sytem does not exist
+    Solution:  System.out.println("File:\t\"notes.txt\"\nPath:\tD:\\java\\notes");
+
+        File:   "notes.txt"
+        Path:   D:\java\notes
+
+    All my escapes were right, and that was the hardest part.
+    When you see "package ... does not exist", check the spelling
+    first.
+
+
+[SMALL 2]    I did not write the output exactly.
+
+    I wrote                      Java prints
+    ---------------------------------------------------
+    100000                       price: 100000
+    C: \new                      C:\new
+    City: moved to the right     City: starts at the left edge
+
+    Solution:  Copy every label and space exactly. After \n, the
+               next text always starts at the left edge.
+
+
+WHAT I GOT RIGHT
+================
+
+- Quiz: 5 out of 5.
+
+- long x = 50000 * 50000;
+      I spotted the overflow. The exact answer is 2500000000, but
+      int * int overflows and Java stores -1794967296.
+      Fix: 50000L * 50000
+
+- for (int i = 3; i > 0; i--)
+      It runs 3 rounds (i = 3, 2, 1). Then i becomes 0 and the
+      condition is false.
+
+- 10, 010, 0x10 and 0b10 print  10 8 16 2.
+
+
+COMPILE ERROR OR WRONG ANSWER?
+==============================
+
+    Code                          What happens
+    ------------------------------------------------------------
+    int n = 08;                   Compile error (no 8 in octal)
+    int n = 0b12;                 Compile error (no 2 in binary)
+    int n = 100_;                 Compile error (illegal underscore)
+    "C:\java"                     Compile error (illegal escape)
+    int n = 010;                  Runs, but the value is 8
+    "C:\new"                      Runs, but prints two lines
+
+
+TEST YOURSELF AGAIN
+===================
+Cover the answers.
+
+    0b101                         5
+    017                           15
+    0x1F                          31
+    0xFF                          255
+    10_00_000                     1000000
+    What does "D:\temp" print?    D:  then a tab, then  emp
+    How do you print D:\temp?     "D:\\temp"
+
+
+IMPORTANT REVISION POINTS
+=========================
+
+1. 0b means binary, 0 means octal, 0x means hexadecimal.
+2. 010 is 8, and 08 is a compile error.
+3. Underscores are allowed only between digits.
+4. \n new line, \t tab, \" double quote, \\ backslash.
+5. In Windows paths, always write \\ : "D:\\java\\notes"
+6. A wrong escape like \j is an error, but \n and \t inside a
+   path silently give wrong output.
+7. boolean literals are only true and false, never 1 or 0.
+8. Write if (b), not if (b == true).
